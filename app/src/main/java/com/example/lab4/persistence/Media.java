@@ -10,5 +10,5 @@ public class Media {
     public int id;
 
     public String uri;
-    public String type; // audio / video
+    public String type;
 }

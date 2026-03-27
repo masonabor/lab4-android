@@ -2,12 +2,14 @@ package com.example.lab4.ui.fragment;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,12 +18,14 @@ import com.example.lab4.repository.MediaRepository;
 import com.example.lab4.ui.MediaAdapter;
 import com.example.lab4.ui.activity.PlaylistActivity;
 import com.example.lab4.ui.model.MediaItemModel;
+import com.example.lab4.viewModel.MediaViewModel;
 
 import java.util.List;
 import java.util.concurrent.Executors;
 
 public class MediaListFragment extends Fragment {
 
+    private MediaViewModel viewModel;
     private RecyclerView recyclerView;
     private Button playlistsBtn;
 
@@ -34,9 +38,12 @@ public class MediaListFragment extends Fragment {
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        loadMedia();
+        viewModel = new ViewModelProvider(this).get(MediaViewModel.class);
+
+        observeMedia();
 
         playlistsBtn.setOnClickListener(v -> {
+            Log.d("TEST", "onCreateView: ");
             Intent intent = new Intent(getContext(), PlaylistActivity.class);
             startActivity(intent);
         });
@@ -44,13 +51,9 @@ public class MediaListFragment extends Fragment {
         return view;
     }
 
-    private void loadMedia() {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            List<MediaItemModel> list = MediaRepository.getAllMedia(getContext());
-
-            requireActivity().runOnUiThread(() -> {
-                recyclerView.setAdapter(new MediaAdapter(list, this::openPlayer));
-            });
+    private void observeMedia() {
+        viewModel.getAllMedia().observe(getViewLifecycleOwner(), list -> {
+            recyclerView.setAdapter(new MediaAdapter(list, this::openPlayer));
         });
     }
 

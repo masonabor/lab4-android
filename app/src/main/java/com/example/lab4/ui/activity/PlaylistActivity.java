@@ -13,6 +13,7 @@ import com.example.lab4.R;
 import com.example.lab4.database.AppDatabase;
 import com.example.lab4.persistence.Playlist;
 import com.example.lab4.persistence.PlaylistWithMedia;
+import com.example.lab4.ui.PlaylistAdapter;
 
 import java.util.List;
 import java.util.concurrent.Executors;
