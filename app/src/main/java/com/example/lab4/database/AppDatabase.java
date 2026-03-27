@@ -2,9 +2,12 @@ package com.example.lab4.database;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.example.lab4.persistence.Media;
 import com.example.lab4.persistence.Playlist;
@@ -17,7 +20,7 @@ import com.example.lab4.persistence.PlaylistMediaCrossRef;
                 Media.class,
                 PlaylistMediaCrossRef.class
         },
-        version = 1
+        version = 2
 )
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -25,13 +28,23 @@ public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase INSTANCE;
 
+    public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase supportSQLiteDatabase) {
+            supportSQLiteDatabase.execSQL("ALTER TABLE media ADD COLUMN name TEXT");
+        }
+    };
+
     public static AppDatabase getInstance(Context context) {
         if (INSTANCE == null) {
-            INSTANCE = Room.databaseBuilder(
-                    context.getApplicationContext(),
-                    AppDatabase.class,
-                    "player_db"
-            ).build();
+            synchronized (AppDatabase.class) {
+                INSTANCE = Room.databaseBuilder(
+                            context.getApplicationContext(),
+                            AppDatabase.class, "player_db"
+                        )
+                        .addMigrations(MIGRATION_1_2)
+                        .build();
+            }
         }
         return INSTANCE;
     }

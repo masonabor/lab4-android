@@ -20,10 +20,16 @@ public interface PlaylistDao {
     void insertCrossRef(PlaylistMediaCrossRef crossRef);
 
     @Transaction
-    @Query("SELECT * FROM playlists")
+    @Query("SELECT * FROM playlists ORDER BY name")
     List<PlaylistWithMedia> getPlaylists();
 
     @Transaction
     @Query("SELECT * FROM playlists WHERE id = :playlistId")
     PlaylistWithMedia getPlaylist(int playlistId);
+
+    @Query("SELECT * FROM media WHERE uri = :uri LIMIT 1")
+    Media findMediaByUri(String uri);
+
+    @Query("DELETE FROM PlaylistMediaCrossRef WHERE playlistId = :playlistId AND mediaId = :mediaId")
+    void removeFromPlaylist(int playlistId, int mediaId);
 }
